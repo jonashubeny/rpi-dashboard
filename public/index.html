@@ -1,11 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Moje nástěnka</title>
 </head>
+
 <body>
-    <h1>Funguje to!</h1>
+    <main class="nastenka">
+        <section class="karta" id="hodiny">
+            <div class="velky-cas" id="cas">06:31</div>
+            <div class="datum" id="datum">pondělí 19. října</div>
+        </section>
+        <section class="karta" id="pocasi">
+            <h2 id="pocasi-nadpis">Počasí</h2>
+            <div id="pocasi-obsah">
+                <div class="teplota">7°</div>
+                <div class="popis">Polojasno</div>
+                <div class="tlumeny">Pocitově 4° · vítr 12 km/h</div>
+            </div>
+        </section>
+        <section class="karta" id="autobusy">
+            Ranní nástěnka na Raspberry Pi 5
+            <h2 id="autobusy-nadpis">Odjezdy</h2>
+            <div id="autobusy-obsah">
+                <div class="odjezd">
+                    <div class="linka">123</div>
+                    <div>Autobusové nádraží <div class="tlumeny">06:35</div>
+                    </div>
+                    <div class="za brzy">4 min</div>
+                </div>
+            </div>
+        </section>
+        <section class="karta" id="server">
+            <h2>jonas-server</h2>
+            <div id="server-obsah">
+                <div class="online">Online</div>
+                <div class="radek"><span>CPU</span><span>14 %</span></div>
+                <div class="pruh">
+                    <div style="width: 14%; background: var(--ok)"></div>
+                </div>
+            </div>
+        </section>
+        <section class="karta" id="novinky">
+            <h2>Novinky</h2>
+            <div id="novinky-obsah">
+                <div class="zprava"><span class="zdroj">ČT24 06:42</span> Tady bude titulek
+                    zprávy</div>
+            </div>
+        </section>
+        <section class="karta" id="kalendar">
+            <h2>Kalendář</h2>
+            <div id="kalendar-obsah">
+                <div class="udalost"><span class="cas">08:00</span> Schůzka s týmem</div>
+                <div class="udalost"><span class="cas">10:30</span> Prezentace projektu</div>
+                <div class="udalost"><span class="cas">14:00</span> Oběd s klientem</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    function ukazCas() {
+        const ted = new Date();
+        document.getElementById("cas").textContent =
+            ted.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("datum").textContent =
+            ted.toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
+    }
+
+    ukazCas(); // zavolej hned
+    setInterval(ukazCas, 1000); // a pak každou sekundu znovu
+    </script>
 </body>
+
 </html>
