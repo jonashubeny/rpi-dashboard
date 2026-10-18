@@ -1,10 +1,13 @@
 // Ranni nastenka - backend server.js
 import express from 'express';
 import path from 'node:path';
+import Parser from 'rss-parser';
+import ical from 'node-ical';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 
 const app = express();
+const rss = new Parser({ timeout: 10000,})
 
 //--- pomocne funkce ---
 
@@ -34,9 +37,26 @@ async function zCache(klic, platnostSekund, funkce){
 //--- nastaveni ---
 const PORT = 5000;
 
-const LATITUDE = 49.49;
-const LONGITUDE = 15.73;
-const MISTO = "Polná";
+//souradnice pro pocasi
+//poloha pro pocasi (z .env, jinak Polna)
+const LATITUDE = Number(process.env.LATITUDE ?? 49.49);
+const LONGITUDE = Number(process.env.LONGITUDE ?? 15.73);
+const MISTO = process.env.MISTO ?? "Polná";
+
+//zdroje pro zpravodajstvi
+const RSS_ZDROJE = [
+    { nazev: "ČT24", adresa: "https://ct24.ceskatelevize.cz/rss/tema/vyber-redakce-84313" },
+    { nazev: "iDnes", adresa: "https://servis.idnes.cz/rss.aspx?c=zpravodaj" },
+    { nazev: "Novinky", adresa: "https://www.novinky.cz/rss" },
+]
+const POCET_NOVINEK = 8;
+
+//sdileny kalendar z Nextcloudu (adresa je v souboru .env)
+//u CalDAV adresy je potreba i jmeno a heslo pro aplikaci, u verejneho odkazu ne
+const KALENDAR_URL = process.env.KALENDAR_URL;
+const KALENDAR_UZIVATEL = process.env.KALENDAR_UZIVATEL;
+const KALENDAR_HESLO = process.env.KALENDAR_HESLO;
+const POCET_NEJBLIZSICH = 5;
 
 const ZAKLAD = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.join(ZAKLAD, 'public')));
@@ -48,7 +68,7 @@ function api(nazev, funkce)  {
             res.json(await funkce());
         } catch (chyba) {
             console.error(`/api/${nazev}:`, chyba.message);
-            res.status(500).json({ chyba: chyba.message });
+            res.status(503).json({ chyba: chyba.message });
         }
     }
 }
@@ -62,10 +82,20 @@ app.get("/api/pocasi", async (req, res) => {
     res.json(await nactiPocasi());
 });
 
+app.get("/api/novinky", api("novinky", () => 
+    zCache ("novinky", 600, nactiNovinky)
+));
+
+app.get("/api/kalendar", api("kalendar", () =>
+    zCache("kalendar", 300, nactiKalendar)
+));
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
 
+
+//--- nacitani dat ---
 async function nactiAutobusy(){
     const text = await readFile(path.join(ZAKLAD, "jizdni_rad.json"), "utf-8");
     const rad = JSON.parse(text);
@@ -112,6 +142,7 @@ const POPIS_POCASI = {
     85: "Sněhové přeháňky", 86: "Silné sněhové přeháňky",
     95: "Bouřka", 96: "Bouřka s kroupami", 99: "Silná bouřka s kroupami",
 };
+
 async function nactiPocasi() {
     const parametry = new URLSearchParams({
         latitude: LATITUDE,
@@ -134,4 +165,134 @@ async function nactiPocasi() {
         min: Math.round(den.temperature_2m_min[0]),
         srazky: den.precipitation_probability_max[0],
     };
+}
+
+//--- zpravodajstvi ---
+function dvoumistne(cislo){
+    return String(cislo).padStart(2, "0");          // 7 -> "07"
+}
+
+async function nactiZdroj(nazev, adresa) {
+    const feed = await rss.parseURL(adresa);
+    return feed.items.slice(0, 5).map((polozka) => ({
+        zdroj: nazev,
+        titulek: (polozka.title ?? "").trim(),
+        datum: new Date(polozka.isoDate ?? polozka.pubDate ?? 0),
+    }))
+}
+
+// stazeni zdroje a vraceni posledich 5 zprav
+async function nactiNovinky(){
+    const vysledky = await Promise.allSettled(
+        RSS_ZDROJE.map(({ nazev, adresa }) => nactiZdroj(nazev, adresa)),
+    );
+
+    let vsechny = [];
+    for (const v of vysledky) {
+        if (v.status === "fulfilled") {
+            vsechny = vsechny.concat(v.value);
+        } else {
+            console.error("RSS:", v.reason.message);
+        }
+    }
+    vsechny.sort((a, b) => b.datum - a.datum); // nejnovejsi prvni
+
+    return vsechny.slice(0, POCET_NOVINEK).map((z) => ({
+        zdroj: z.zdroj,
+        titulek: z.titulek,
+        cas: `${dvoumistne(z.datum.getHours())}:${dvoumistne(z.datum.getMinutes())}`,
+    }));
+}
+
+//--- kalendar ---
+async function nactiKalendar() {
+    if (!KALENDAR_URL) {
+        throw new Error("chybi KALENDAR_URL v souboru .env");
+    }
+    const moznosti = { headers: {} };
+    if (KALENDAR_UZIVATEL) {
+        const prihlaseni = Buffer.from(`${KALENDAR_UZIVATEL}:${KALENDAR_HESLO}`).toString("base64");
+        moznosti.headers.Authorization = `Basic ${prihlaseni}`;
+    }
+    let data;
+    try {
+        data = await ical.async.fromURL(KALENDAR_URL, moznosti);
+    } catch (chyba) {
+        throw new Error(`kalendar se nepodarilo stahnout: ${chyba.message}`);
+    }
+    // spatna adresa casto vrati HTML stranku (napr. prihlaseni) misto kalendare
+    if (!data.vcalendar) {
+        throw new Error("adresa nevraci kalendar - zkontroluj KALENDAR_URL (na konci ma byt ?export)");
+    }
+
+    const zacatekDne = new Date();
+    zacatekDne.setHours(0, 0, 0, 0);
+    const zitra = new Date(zacatekDne);
+    zitra.setDate(zitra.getDate() + 1);
+    // opakovane udalosti se opakuji donekonecna, takze je rozbalime jen na rok dopredu
+    // (to staci, i rocni udalost se do roka zopakuje); jednorazove hledame v celem kalendari
+    const zaRok = new Date(zacatekDne);
+    zaRok.setFullYear(zaRok.getFullYear() + 1);
+    const celyKalendar = new Date(3000, 0, 1);
+
+    const dnes = [];
+    const nejblizsi = [];
+    for (const polozka of Object.values(data)) {
+        if (polozka.type !== "VEVENT") continue;
+
+        // rozbali i opakovane udalosti (kazdy tyden apod.) na jednotlive terminy
+        const terminy = ical.expandRecurringEvent(polozka, {
+            from: zacatekDne,
+            to: polozka.rrule ? zaRok : celyKalendar,
+            expandOngoing: true,
+        });
+        for (const t of terminy) {
+            const udalost = {
+                nazev: textHodnota(t.summary),
+                misto: textHodnota(t.event.location),
+                celodenni: t.isFullDay,
+                od: t.isFullDay ? null : casText(t.start),
+                do: t.isFullDay ? null : casText(t.end),
+                zacatek: t.start,
+            };
+            // co zacalo pred zitrkem (i vicedenni akce co uz probiha) patri do dneska
+            if (t.start < zitra) {
+                dnes.push(udalost);
+            } else {
+                udalost.den = denText(t.start, zitra);
+                nejblizsi.push(udalost);
+            }
+        }
+    }
+
+    // dnes: celodenni nahore, ostatni podle casu
+    dnes.sort((a, b) => (b.celodenni - a.celodenni) || (a.zacatek - b.zacatek));
+    // nejblizsi: podle data, v ramci dne celodenni prvni
+    nejblizsi.sort((a, b) => (a.zacatek - b.zacatek) || (b.celodenni - a.celodenni));
+
+    const bezZacatku = ({ zacatek, ...zbytek }) => zbytek;
+    return {
+        dnes: dnes.map(bezZacatku),
+        nejblizsi: nejblizsi.slice(0, POCET_NEJBLIZSICH).map(bezZacatku),
+    };
+}
+
+// node-ical nekdy vraci text jako { val: "...", params: {...} }
+function textHodnota(hodnota) {
+    if (hodnota == null) return "";
+    return String(hodnota.val ?? hodnota).trim();
+}
+
+function casText(datum) {
+    return `${dvoumistne(datum.getHours())}:${dvoumistne(datum.getMinutes())}`;
+}
+
+// "zítra", "út 20. 10." nebo u jineho roku "út 20. 10. 2027"
+function denText(datum, zitra) {
+    const den = new Date(datum);
+    den.setHours(0, 0, 0, 0);
+    if (den.getTime() === zitra.getTime()) return "zítra";
+    const format = { weekday: "short", day: "numeric", month: "numeric" };
+    if (den.getFullYear() !== zitra.getFullYear()) format.year = "numeric";
+    return den.toLocaleDateString("cs-CZ", format);
 }
