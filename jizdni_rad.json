@@ -1,0 +1,82 @@
+{
+  "zastavka": "Polná, aut. st.",
+  "linky": [
+    {
+      "linka": "180",
+      "smer": "Jihlava",
+      "pracovni_dny": [
+        {"cas": "04:40", "stanoviste": "1"}, {"cas": "06:20", "stanoviste": "1"}, {"cas": "07:10", "stanoviste": "1"},
+        {"cas": "08:20", "stanoviste": "1"}, {"cas": "10:20", "stanoviste": "1"}, {"cas": "12:20", "stanoviste": "1"},
+        {"cas": "14:20", "stanoviste": "1"}, {"cas": "15:20", "stanoviste": "1"}, {"cas": "16:20", "stanoviste": "1"},
+        {"cas": "18:20", "stanoviste": "1"}
+      ],
+      "vikend": [
+        {"cas": "06:20", "stanoviste": "1"}, {"cas": "08:20", "stanoviste": "1"}, {"cas": "10:20", "stanoviste": "1"},
+        {"cas": "12:20", "stanoviste": "1"}, {"cas": "14:20", "stanoviste": "1"}, {"cas": "16:20", "stanoviste": "1"},
+        {"cas": "18:20", "stanoviste": "1"}
+      ]
+    },
+    {
+      "linka": "181",
+      "smer": "Jihlava",
+      "pracovni_dny": [
+        {"cas": "04:52", "stanoviste": "2"}, {"cas": "05:15", "stanoviste": "2"}, {"cas": "05:50", "stanoviste": "2"},
+        {"cas": "06:45", "stanoviste": "2"}, {"cas": "06:52", "stanoviste": "2"}, {"cas": "07:15", "stanoviste": "2"},
+        {"cas": "07:50", "stanoviste": "2"}, {"cas": "09:20", "stanoviste": "2"}, {"cas": "12:50", "stanoviste": "2"},
+        {"cas": "13:50", "stanoviste": "2"}, {"cas": "14:52", "stanoviste": "2"}, {"cas": "15:50", "stanoviste": "2"},
+        {"cas": "16:50", "stanoviste": "2"}, {"cas": "18:50", "stanoviste": "2"}, {"cas": "20:50", "stanoviste": "2"}
+      ],
+      "vikend": [
+        {"cas": "04:50", "stanoviste": "2"}, {"cas": "16:50", "stanoviste": "2"}
+      ]
+    },
+    {
+      "linka": "182",
+      "smer": "Jihlava",
+      "pracovni_dny": [
+        {"cas": "05:02", "stanoviste": "1"}, {"cas": "06:10", "stanoviste": "4"}, {"cas": "13:02", "stanoviste": "1"},
+        {"cas": "14:45", "stanoviste": "4"}, {"cas": "17:03", "stanoviste": "1"}, {"cas": "21:03", "stanoviste": "1"}
+      ],
+      "vikend": [
+        {"cas": "05:03", "stanoviste": "1"}, {"cas": "13:03", "stanoviste": "1"}, {"cas": "21:03", "stanoviste": "1"}
+      ]
+    },
+    {
+      "linka": "210",
+      "smer": "Havlíčkův Brod",
+      "pracovni_dny": [
+        {"cas": "04:16", "stanoviste": "3"}, {"cas": "05:16", "stanoviste": "3"}, {"cas": "06:16", "stanoviste": "3"},
+        {"cas": "07:11", "stanoviste": "3"}, {"cas": "09:16", "stanoviste": "3"}, {"cas": "11:16", "stanoviste": "3"},
+        {"cas": "13:16", "stanoviste": "3"}, {"cas": "14:16", "stanoviste": "3"}, {"cas": "15:16", "stanoviste": "3"},
+        {"cas": "16:16", "stanoviste": "3"}, {"cas": "18:16", "stanoviste": "3"}
+      ],
+      "vikend": [
+        {"cas": "07:16", "stanoviste": "3"}, {"cas": "11:16", "stanoviste": "3"}, {"cas": "15:16", "stanoviste": "3"},
+        {"cas": "19:16", "stanoviste": "3"}
+      ]
+    },
+    {
+      "linka": "180",
+      "smer": "Žďár nad Sázavou",
+      "pracovni_dny": [
+        {"cas": "04:39", "stanoviste": "5"}, {"cas": "05:39", "stanoviste": "5"}, {"cas": "07:39", "stanoviste": "5"},
+        {"cas": "09:39", "stanoviste": "5"}, {"cas": "11:39", "stanoviste": "5"}, {"cas": "12:39", "stanoviste": "5"},
+        {"cas": "13:39", "stanoviste": "5"}, {"cas": "15:39", "stanoviste": "5"}, {"cas": "16:39", "stanoviste": "5"},
+        {"cas": "17:39", "stanoviste": "5"}, {"cas": "19:39", "stanoviste": "5"}
+      ],
+      "vikend": [
+        {"cas": "09:39", "stanoviste": "5"}, {"cas": "13:39", "stanoviste": "5"}, {"cas": "17:39", "stanoviste": "5"}
+      ]
+    },
+    {
+      "linka": "182",
+      "smer": "Žďár nad Sázavou",
+      "pracovni_dny": [
+        {"cas": "06:56", "stanoviste": "6"}, {"cas": "15:00", "stanoviste": "6"}, {"cas": "22:51", "stanoviste": "6"}
+      ],
+      "vikend": [
+        {"cas": "06:51", "stanoviste": "6"}, {"cas": "14:51", "stanoviste": "6"}, {"cas": "22:51", "stanoviste": "6"}
+      ]
+    }
+  ]
+}
