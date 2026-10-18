@@ -22,7 +22,6 @@
             </div>
         </section>
         <section class="karta" id="autobusy">
-            Ranní nástěnka na Raspberry Pi 5
             <h2 id="autobusy-nadpis">Odjezdy</h2>
             <div id="autobusy-obsah">
                 <div class="odjezd">
@@ -71,6 +70,142 @@
 
     ukazCas(); // zavolej hned
     setInterval(ukazCas, 1000); // a pak každou sekundu znovu
+
+    // stahovani dat z backendu jako JSON
+    async function nactiJson(adresa) {
+        const odpoved = await fetch(adresa);
+        const data = await odpoved.json();
+        if (!odpoved.ok) {
+            throw new Error(data.chyba);
+        }
+        return data;
+    }
+
+    // zobrazeni pocasi
+    async function ukazPocasi() {
+        const p = await nactiJson("/api/pocasi");
+
+        // ai gen
+        document.getElementById("pocasi-nadpis").textContent = "Počasí";
+        document.getElementById("pocasi-obsah").innerHTML = `
+        <div class="teplota">${p.teplota}°</div>
+        <div class="popis">${p.popis}</div>
+        <div class="tlumeny">Pocitově ${p.pocitova}° · vítr ${p.vitr} km/h</div>
+        <div class="tlumeny">Dnes ${p.min}° až ${p.max}° · srážky ${p.srazky} %</div>
+        `;
+    }
+
+    // odjezdy autobusu
+    async function ukazAutobusy() {
+        const data = await nactiJson("/api/autobusy");
+
+        document.getElementById("autobusy-nadpis").textContent = "Autobusy";
+
+        let html = "";
+        for (const o of data.odjezdy) {
+            let zaKolik = o.za_minut + " min";
+            if (o.za_minut === 0) {
+                zaKolik = "teď";
+            }
+
+            // do 5 minut bude červeně
+            let trida = "za";
+            if (o.za_minut <= 5) {
+                trida = "za brzy";
+            }
+
+            html += `
+            <div class="odjezd">
+                <div class="linka">${o.linka}</div>
+                <div>${o.smer} <div class="tlumeny">${o.cas} · stan. ${o.stanoviste}</div></div>
+                <div class="${trida}">${zaKolik}</div>
+            </div>
+            `;
+        }
+
+        if (html === "") {
+            html = `<div class="tlumeny">Dnes už nic nejede</div>`;
+        }
+
+        document.getElementById("autobusy-obsah").innerHTML = html;
+    }
+
+    // server
+    function pruh(nazev, procent) {
+        let barva = "var(--ok)";
+        if (procent > 70) barva = "var(--varovani)";
+        if (procent > 90) barva = "var(--chyba)";
+        return `
+            <div class="radek"><span>${nazev}</span> <span>${procent} %</span></div>
+            <div class="pruh"><div style="width: ${procent}%; background: ${barva}"></div></div>
+            `;
+    }
+            
+    async function ukazServer() {
+        const s = await nactiJson("/api/server");
+            
+        let html = `<div class="online">Online · běží ${s.uptime}</div>`;
+        html += pruh("CPU", s.cpu);
+        html += pruh("RAM", s.ram);
+        for (const disk of s.disky) {
+            html += pruh("Disk " + disk.nazev, disk.procent);
+            }
+        document.getElementById("server-obsah").innerHTML = html;
+    }
+
+    async function ukazNovinky() {
+        const zpravy = await nactiJson("/api/novinky");
+        let html = "";
+        for (const z of zpravy) {
+            html += `<div class="zprava"><span class="zdroj">${z.zdroj} ${z.cas}</span> ${z.titulek}</div>`;
+        }
+        if (html === "") {
+            html = `<div class="tlumeny">Žádné novinky</div>`;
+        }
+        document.getElementById("novinky-obsah").innerHTML = html;
+    }
+
+    // kalendar
+    function udalost(u) {
+        let cas = "celý den";
+        if (!u.celodenni) {
+            cas = u.od + "–" + u.do;
+        }
+        let misto = "";
+        if (u.misto) {
+            misto = ` <span class="tlumeny">· ${u.misto}</span>`;
+        }
+        return `<div class="udalost"><span class="cas">${cas}</span> ${u.nazev}${misto}</div>`;
+    }
+
+    async function ukazKalendar() {
+        const k = await nactiJson("/api/kalendar");
+
+        let html = "";
+        for (const u of k.dnes) {
+            html += udalost(u);
+        }
+        if (html === "") {
+            html = `<div class="tlumeny">Dnes nic v plánu</div>`;
+        }
+
+        if (k.nejblizsi.length > 0) {
+            html += `<h3>Nejbližší</h3>`;
+            for (const u of k.nejblizsi) {
+                html += `<div class="tlumeny">${u.den}</div>` + udalost(u);
+            }
+        }
+        document.getElementById("kalendar-obsah").innerHTML = html;
+    }
+
+    ukazPocasi();
+    ukazAutobusy();
+    setInterval(ukazAutobusy, 30000); // odjezdy obnovuj každých 30 s
+    setInterval(ukazServer, 10000); // server obnovuj každých 10 s
+    ukazNovinky();
+    setInterval(ukazNovinky, 600000); // novinky obnovuj každých 10 min
+    ukazKalendar();
+    setInterval(ukazKalendar, 300000); // kalendář obnovuj každých 5 min
     </script>
 </body>
 

@@ -39,9 +39,9 @@ const PORT = 5000;
 
 //souradnice pro pocasi
 //poloha pro pocasi (z .env, jinak Polna)
-const LATITUDE = Number(process.env.LATITUDE ?? 49.49);
-const LONGITUDE = Number(process.env.LONGITUDE ?? 15.73);
-const MISTO = process.env.MISTO ?? "Polná";
+const LATITUDE = Number(process.env.LATITUDE);
+const LONGITUDE = Number(process.env.LONGITUDE);
+const MISTO = process.env.MISTO;
 
 //zdroje pro zpravodajstvi
 const RSS_ZDROJE = [
@@ -50,6 +50,8 @@ const RSS_ZDROJE = [
     { nazev: "Novinky", adresa: "https://www.novinky.cz/rss" },
 ]
 const POCET_NOVINEK = 8;
+
+const GLANCES_URL = process.env.GLANCES_URL ?? "http://192.168.1.44:61208";
 
 //sdileny kalendar z Nextcloudu (adresa je v souboru .env)
 //u CalDAV adresy je potreba i jmeno a heslo pro aplikaci, u verejneho odkazu ne
@@ -90,6 +92,10 @@ app.get("/api/kalendar", api("kalendar", () =>
     zCache("kalendar", 300, nactiKalendar)
 ));
 
+app.get("/api/server", api("server", () =>
+    zCache("server", 10, nactiServer)
+));
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
@@ -120,6 +126,7 @@ async function nactiAutobusy(){
                     linka: linka.linka,
                     smer: linka.smer,
                     cas: casText,
+                    stanoviste: spoj.stanoviste,
                     za_minut: Math.max(0, Math.round(zaMinut)),
                 });
             }
@@ -127,7 +134,10 @@ async function nactiAutobusy(){
     }
 
     odjezdy.sort((a, b) => a.za_minut - b.za_minut);
-    return odjezdy.slice(0, 6);
+    return {
+        zastavka: rad.zastavka,
+        odjezdy: odjezdy.slice(0, 6),
+    };
 }
 
 //pocasi (generovano AI)
@@ -164,6 +174,50 @@ async function nactiPocasi() {
         max: Math.round(den.temperature_2m_max[0]),
         min: Math.round(den.temperature_2m_min[0]),
         srazky: den.precipitation_probability_max[0],
+    };
+}
+
+//--- server - Glances (generovano AI) ---
+
+//zkusi API verze 4 i 3 (podle toho, jakou verzi Glances mas)
+async function glances(cesta) {
+    for (const verze of ["4", "3"]) {
+        try {
+            return await stahniJSON(`${GLANCES_URL}/api/${verze}/${cesta}`, 5);
+        } catch {
+            //nevyslo, zkusime dalsi verzi
+        }
+    }
+    throw new Error(`Glances na ${GLANCES_URL} neodpovida`);
+}
+
+async function nactiServer() {
+    //ctyri dotazy posleme najednou a pockame na vsechny
+    const [cpu, mem, disky, uptime] = await Promise.all([
+        glances("cpu"), glances("mem"), glances("fs"), glances("uptime"),
+    ]);
+
+    let teplota = null;
+    try {
+        const senzory = await glances("sensors");
+        const jadra = senzory.filter((s) => s.type === "temperature_core").map((s) => s.value);
+        if (jadra.length > 0) {
+            teplota = Math.max(...jadra);
+        }
+    } catch {
+        //teplotu server nezna, nevadi
+    }
+
+    return {
+        online: true,
+        cpu: Math.round(cpu.total),
+        ram: Math.round(mem.percent),
+        uptime: String(uptime).replace(" days,", " dní,").replace(" day,", " den,"),
+        teplota: teplota,
+        disky: disky
+            .filter((d) => !d.mnt_point.startsWith("/boot") && !d.mnt_point.startsWith("/snap"))
+            .slice(0, 4)
+            .map((d) => ({ nazev: d.mnt_point, procent: Math.round(d.percent) })),
     };
 }
 
