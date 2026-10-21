@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moje nástěnka</title>
+    <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
@@ -201,6 +202,7 @@
     ukazPocasi();
     ukazAutobusy();
     setInterval(ukazAutobusy, 30000); // odjezdy obnovuj každých 30 s
+    ukazServer();
     setInterval(ukazServer, 10000); // server obnovuj každých 10 s
     ukazNovinky();
     setInterval(ukazNovinky, 600000); // novinky obnovuj každých 10 min
