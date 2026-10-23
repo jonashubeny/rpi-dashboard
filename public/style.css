@@ -16,15 +16,36 @@ body {
     overflow: hidden;
     background: #000000;
     color: #ffffff;
-    font-family: "Inter", system-ui, sans-serif;
+    font-family: "Barlow", system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
     font-size: 110%;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("fonts/InterVariable.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Barlow";
+  src: url("fonts/Barlow/Barlow-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/Barlow/Barlow-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/Barlow/Barlow-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/Barlow/Barlow-Bold.ttf") format("truetype");
+  font-weight: 700;
   font-display: swap;
 }
 
