@@ -9,6 +9,9 @@
 </head>
 
 <body>
+    <!-- 720p verze videa - 4K by Raspberry nestihalo dekodovat -->
+    <video class="pozadi" src="assets/background/pozadi-720p.mp4" autoplay muted loop playsinline></video>
+
     <main class="nastenka">
         <section class="karta" id="hodiny">
             <div class="velky-cas" id="cas">06:31</div>
@@ -176,7 +179,7 @@
         if (u.misto) {
             misto = ` <span class="tlumeny">· ${u.misto}</span>`;
         }
-        return `<div class="udalost"><span class="cas">${cas}</span> ${u.nazev}${misto}</div>`;
+        return `<div class="udalost"><span class="cas">${cas}</span>${u.nazev}${misto}</div>`;
     }
 
     async function ukazKalendar() {

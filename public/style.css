@@ -3,11 +3,23 @@
 }
 
 :root {
-    --tlumena: rgba(255, 255, 255, 0.55);
-    --linka: rgba(255, 255, 255, 0.08);
-    --ok: #4ade80;
-    --varovani: #fbbf24;
-    --chyba: #f87171;
+    /* na starem monitoru se slaby kontrast ztraci, proto je tlumeny text dost svetly */
+    --text: #ffffff;
+    --tlumena: rgba(255, 255, 255, 0.78);
+    --linka: rgba(255, 255, 255, 0.18);
+    --karta: rgba(14, 14, 20, 0.84);
+    --ok: #5cf08f;
+    --varovani: #ffc93c;
+    --chyba: #ff6b6b;
+
+    /* mezery mezi kartami - pres ne je videt video */
+    --mezera: 3vh;
+}
+
+/* vsechno se pocita z velikosti obrazovky (rem), takze nastenka vypada
+   stejne na 800×600 i na 1920×1080 - jen je vsechno vetsi/mensi */
+html {
+    font-size: min(2.6vh, 1.9vw);
 }
 
 body {
@@ -15,10 +27,12 @@ body {
     height: 100vh;
     overflow: hidden;
     background: #000000;
-    color: #ffffff;
+    color: var(--text);
     font-family: "Barlow", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
     font-variant-numeric: tabular-nums;
-    font-size: 110%;
+    -webkit-font-smoothing: antialiased;
 }
 
 @font-face {
@@ -49,6 +63,25 @@ body {
   font-display: swap;
 }
 
+/* video na pozadi */
+.pozadi {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+
+/* lehce ztmavi video, aby nerusilo */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    z-index: -1;
+}
+
 .nastenka {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -57,8 +90,8 @@ body {
         "hodiny   hodiny  pocasi"
         "autobusy server  kalendar"
         "novinky  novinky novinky";
-    gap: 14px;
-    padding: 14px;
+    gap: var(--mezera);
+    padding: var(--mezera);
     height: 100vh;
 }
 
@@ -69,14 +102,13 @@ body {
 #kalendar { grid-area: kalendar; }
 #novinky  { grid-area: novinky; }
 
+/* bez backdrop-filter (rozmazani) - Raspberry by to s videem nestihalo */
 .karta {
-    background: linear-gradient(180deg, #343438, #2a2a2d);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 18px;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.06) inset,
-        0 12px 30px rgba(0, 0, 0, 0.6);
-    padding: 14px 18px;
+    background: var(--karta);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1rem;
+    box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.7);
+    padding: 0.9rem 1.2rem;
     text-align: center;
     overflow: hidden;
     min-width: 0;
@@ -84,19 +116,19 @@ body {
 }
 
 h2 {
-    margin: 0 0 8px;
-    font-size: 0.75em;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--tlumena);
 }
 
 h3 {
-    margin: 8px 0 0;
-    font-size: 0.7em;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    margin: 0.6rem 0 0.1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--tlumena);
     text-align: left;
@@ -115,15 +147,17 @@ h3 {
 }
 
 .velky-cas {
-    font-weight: bold;
-    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 700;
+    font-size: 5rem;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0.15rem 0.8rem rgba(0, 0, 0, 0.8);
 }
 
 .datum {
-    margin-top: 6px;
-    font-size: 1.4em;
+    margin-top: 0.3rem;
+    font-size: 1.4rem;
+    font-weight: 600;
     color: var(--tlumena);
 }
 
@@ -135,18 +169,19 @@ h3 {
 }
 
 .teplota {
-    font-size: 3.5em;
-    font-weight: bold;
+    font-size: 3.4rem;
+    font-weight: 700;
     line-height: 1;
 }
 
 .popis {
-    margin: 6px 0 8px;
-    font-size: 1.15em;
+    margin: 0.3rem 0 0.4rem;
+    font-size: 1.3rem;
+    font-weight: 600;
 }
 
 #pocasi .tlumeny {
-    margin-top: 2px;
+    margin-top: 0.15rem;
 }
 
 /* autobusy */
@@ -154,10 +189,15 @@ h3 {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: 10px;
-    padding: 3px 0;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
     text-align: left;
-    line-height: 1.2;
+    line-height: 1.15;
+}
+
+/* vic nez 4 odjezdy se do karty nevejde */
+.odjezd:nth-child(n + 5) {
+    display: none;
 }
 
 .odjezd + .odjezd {
@@ -165,16 +205,18 @@ h3 {
 }
 
 .linka {
-    min-width: 2.6em;
-    padding: 3px 6px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.12);
-    font-weight: bold;
+    min-width: 2.8em;
+    padding: 0.15em 0.35em;
+    border-radius: 0.4em;
+    background: #ffffff;
+    color: #000000;
+    font-weight: 700;
     text-align: center;
 }
 
 .za {
-    font-weight: bold;
+    font-size: 1.1em;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -184,29 +226,29 @@ h3 {
 
 /* server */
 .online {
-    margin-bottom: 4px;
+    margin-bottom: 0.2rem;
     color: var(--ok);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .radek {
     display: flex;
     justify-content: space-between;
-    margin-top: 8px;
-    font-size: 0.9em;
+    margin-top: 0.5rem;
+    font-weight: 600;
 }
 
 .pruh {
-    height: 6px;
-    margin-top: 4px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.1);
+    height: 0.5rem;
+    margin-top: 0.2rem;
+    border-radius: 0.25rem;
+    background: rgba(255, 255, 255, 0.18);
     overflow: hidden;
 }
 
 .pruh > div {
     height: 100%;
-    border-radius: 3px;
+    border-radius: 0.25rem;
 }
 
 /* kalendář */
@@ -214,61 +256,69 @@ h3 {
     text-align: left;
 }
 
-#kalendar-obsah {
-    font-size: 0.9em;
+/* co se nevejde, plynule zmizi dole misto useknuteho radku */
+#kalendar {
+    -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
+    mask-image: linear-gradient(to bottom, #000 85%, transparent);
 }
 
 /* čas vlevo v pevném sloupci, dlouhý název se zalomí pod sebe */
 .udalost {
-    padding: 1px 0 1px 6.8em;
-    text-indent: -6.8em;
-    line-height: 1.25;
+    padding: 0.1rem 0 0.1rem 6.2em;
+    text-indent: -6.2em;
+    line-height: 1.2;
 }
 
 .udalost .cas {
     display: inline-block;
-    width: 6.8em;
+    width: 6.2em;
     text-indent: 0;
+    font-weight: 600;
     color: var(--tlumena);
 }
 
 #kalendar-obsah > .tlumeny {
-    margin-top: 4px;
-    font-size: 0.75em;
-    line-height: 1.2;
+    margin-top: 0.35rem;
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1.1;
 }
 
+/* novinky */
 #novinky-obsah {
     text-align: left;
 }
 
-/* jen 4 zprávy, ať karta zůstane stejně velká a titulky jsou celé */
-.zprava:nth-child(n + 5) {
+/* jen 3 zprávy, ať jsou titulky velké a celé */
+.zprava:nth-child(n + 4) {
     display: none;
 }
 
 .zprava {
-    padding: 4px 0;
-    font-size: 0.9em;
-    line-height: 1.3;
-    border-bottom: 1px solid var(--linka);
+    padding: 0.3rem 0;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zprava + .zprava {
+    border-top: 1px solid var(--linka);
 }
 
 .zdroj {
-    margin-right: 6px;
-    font-size: 0.8em;
+    display: inline-block;
+    min-width: 6.5em;
+    margin-right: 0.5em;
+    font-size: 0.85em;
+    font-weight: 600;
     color: var(--tlumena);
 }
 
-/* menší 4:3 obrazovky (např. 800×600) */
-@media (max-height: 700px) {
-    body {
-        font-size: 75%;
-    }
-
-    .nastenka {
-        gap: 10px;
-        padding: 10px;
+/* uzsi 4:3 / 5:4 monitory - mene zprav, at zbyde misto na odjezdy a kalendar */
+@media (max-aspect-ratio: 3/2) {
+    .zprava:nth-child(n + 3) {
+        display: none;
     }
 
     .velky-cas {
