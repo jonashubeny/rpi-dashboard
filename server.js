@@ -80,9 +80,9 @@ app.get("/api/autobusy", async (req, res) => {
     res.json(await nactiAutobusy());
 });
 
-app.get("/api/pocasi", async (req, res) => {
-    res.json(await nactiPocasi());
-});
+app.get("/api/pocasi", api("pocasi", () =>
+    zCache("pocasi", 300, nactiPocasi)
+));
 
 app.get("/api/novinky", api("novinky", () => 
     zCache ("novinky", 600, nactiNovinky)
